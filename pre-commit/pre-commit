@@ -7,7 +7,6 @@ export PRE_COMMIT_ARGS
 
 docker run \
   --rm \
-  --name pre-commit \
   --user root \
   --entrypoint bash \
   -v /var/run/docker.sock:/var/run/docker.sock \
