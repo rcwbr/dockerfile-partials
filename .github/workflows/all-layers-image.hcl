@@ -18,7 +18,7 @@ variable "devcontainer_layers" {
 
 target "docker-client" {
   contexts = {
-    base_context = "docker-image://python:3.12.4"
+    base_context = "docker-image://python:3.15.2"
   }
 }
 

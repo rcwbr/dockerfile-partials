@@ -32,7 +32,7 @@ RUN \
   && python -m venv "$DEVCONTAINER_PRE_COMMIT/venv" \
   && source "$DEVCONTAINER_PRE_COMMIT/venv/bin/activate" \
   && pip install --no-cache-dir nodeenv==1.11.1 \
-  && nodeenv --node 26.13.0 "$DEVCONTAINER_PRE_COMMIT/node_venv" \
+  && nodeenv --node 26.13.1 "$DEVCONTAINER_PRE_COMMIT/node_venv" \
   && source "$DEVCONTAINER_PRE_COMMIT/node_venv/bin/activate" \
   && mkdir "$DEVCONTAINER_PRE_COMMIT/tmp_repo" \
   && cd "$DEVCONTAINER_PRE_COMMIT/tmp_repo" \

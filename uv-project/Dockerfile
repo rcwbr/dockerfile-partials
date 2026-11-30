@@ -1,7 +1,7 @@
 ARG UV_PACKAGE_NAME
 ARG WORKSPACE="/tmp/${UV_PACKAGE_NAME}"
 
-FROM ghcr.io/astral-sh/uv:0.8.17 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.8 AS uv
 # hadolint ignore=DL3006
 FROM local_context AS local_context
 
