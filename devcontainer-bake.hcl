@@ -46,17 +46,19 @@ target "layer" {
   cache-from = [
     for cache_from in split(" ", trimspace("${DEVCONTAINER_CACHE_FROMS}")) :
     "${cache_from}-${layer.name}"
+    if cache_from != ""
   ]
   cache-to = [
     for cache_to in split(" ", trimspace("${DEVCONTAINER_CACHE_TOS}")) :
     "${cache_to}-${layer.name}"
+    if cache_to != ""
   ]
 
   // Apply the default output to the final layer
   output = (
     layer.index == length(devcontainer_layers) - 1
     ? split(" ", trimspace("${DEVCONTAINER_OUTPUTS}"))
-    : null
+    : []
   )
 }
 

@@ -1,58 +1,71 @@
+ARG HERMES_HOME=/opt/devcontainers/hermes-home
+ARG HERMES_WEBUI=/opt/devcontainers/hermes-webui
+
+
+# === BUILDER STAGE: download tarballs, install into /opt/devcontainers paths ===
 # hadolint ignore=DL3006
-FROM hermes_webui AS hermes_webui
+FROM base_context AS builder
 
-# hadolint ignore=DL3006
-FROM base_context AS base
+ARG HERMES_AGENT_VERSION_TAG
 
-ENV DEVCONTAINER_HERMES_WEBUI=/opt/devcontainers/hermes-webui
+# hadolint ignore=DL3002
+USER root
 
-WORKDIR /opt/devcontainers/hermes-webui
-COPY --from=hermes_webui . $DEVCONTAINER_HERMES_WEBUI
-
-ENV HERMES_WEBUI_HOST=0.0.0.0
-ENV HERMES_WEBUI_PORT=8787
-ENV HERMES_AGENT_VERSION_TAG=v0.23.0
-ENV HERMES_HOME=/root/.hermes
-# Install Hermes Agent, bootstrap, then clean up — all in a single RUN layer
-# so removed files don't persist as Docker layers.
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
-# hadolint ignore=SC1091
+
+ARG HERMES_HOME
+ARG HERMES_WEBUI
+ARG HERMES_WEBUI_VERSION
+
 RUN --mount=type=bind,source=hermes-webui/cleanup-targets,target=/tmp/cleanup-targets \
     --mount=type=bind,source=hermes-webui/scripts,target=/tmp/scripts \
     <<EOF
-# Install hermes-agent with minimal flags
-curl --retry 3 --retry-delay 5 --retry-max-time 60 -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/${HERMES_AGENT_VERSION_TAG}/scripts/install.sh | bash -s -- --skip-browser --skip-setup --non-interactive --branch "${HERMES_AGENT_VERSION_TAG}"
 
-AGENT_VENV_PYTHON="$(command -v python3)"
+# hermes-agent install
+mkdir -p ${HERMES_HOME}
+curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/refs/tags/${HERMES_AGENT_VERSION_TAG}/scripts/install.sh \
+  | bash -s -- \
+    --branch ${HERMES_AGENT_VERSION_TAG} \
+    --skip-computer-use \
+    --skip-browser \
+    --non-interactive \
+    --verbose
 
-# Install faster-whisper (voice/STT) so that local speech-to-text is
-# available without a lazy first-use install. The voice extra pins match
-# lazy_deps.LAZY_DEPS["stt.faster_whisper"].
-# install.sh v0.23.0 stages uv under $HERMES_HOME/tools/uv-*/uv.
-uv_bin=""
-for _candidate in "$HERMES_HOME/tools/uv-"*/uv "$(command -v uv 2>/dev/null || true)"; do
-  if [ -x "$_candidate" ]; then uv_bin="$_candidate"; break; fi
-done
-if [ -n "$uv_bin" ]; then
-  "$uv_bin" pip install --python "$AGENT_VENV_PYTHON" \
-    "faster-whisper==1.2.1" "sounddevice==0.5.5" "numpy==2.4.3"
-else
-  echo "WARNING: uv not found — falling back to pip for faster-whisper install" >&2
-  python3 -m pip install --break-system-packages --no-cache-dir \
-    "faster-whisper==1.2.1" "sounddevice==0.5.5" "numpy==2.4.3" || \
-  echo "WARNING: pip install of faster-whisper also failed — STT will fall back to lazy installation on first use" >&2
-fi
+# hermes-webui install
+mkdir -p ${HERMES_WEBUI}
+curl -fsSL https://github.com/nesquena/hermes-webui/archive/refs/tags/${HERMES_WEBUI_VERSION}.tar.gz \
+  | tar xz --strip-components=1 -C ${HERMES_WEBUI}/
 
-# Skip bootstrap_webui.py — no single Python in the image satisfies its
-# _python_can_run_webui_and_agent() check (needs both `run_agent` and `yaml`).
-rm -rf "$DEVCONTAINER_HERMES_WEBUI/venv"
-
-# Install webui requirements into system python3 (cleanup.py needs pathspec).
-python3 -m pip install --break-system-packages --quiet --no-cache-dir pyyaml==6.0.3 pathspec==0.12.1 2>/dev/null || true
-
-"$AGENT_VENV_PYTHON" /tmp/scripts/cleanup.py
+pip install --no-cache-dir pathspec==1.1.1
+python /tmp/scripts/cleanup.py
 EOF
 
+# === FINAL STAGE: fresh base_context, copy only necessary content ====
+# hadolint ignore=DL3006
+FROM base_context AS final
+
+ARG HERMES_HOME
+# hadolint ignore=DL3004
+RUN --mount=type=bind,from=builder,source=${HERMES_HOME},destination=/tmp/${HERMES_HOME} \
+      sudo mkdir -p "${HERMES_HOME}/upstream" \
+      && sudo cp -r "/tmp/${HERMES_HOME}/hermes-agent" "${HERMES_HOME}" \
+      && sudo cp -r "/tmp/${HERMES_HOME}/installs" "${HERMES_HOME}" \
+      && sudo cp -r "/tmp/${HERMES_HOME}/tools" "${HERMES_HOME}" \
+      && sudo cp -r "/tmp/${HERMES_HOME}/skills" "${HERMES_HOME}/upstream" \
+      && sudo chown -R "$(id -u)":"$(id -g)" "${HERMES_HOME}"
+COPY --from=builder /root/.local/bin/hermes /usr/local/bin/hermes
+
+ARG HERMES_WEBUI
+# hadolint ignore=DL3004
+RUN --mount=type=bind,from=builder,source=${HERMES_WEBUI},destination=/tmp/${HERMES_WEBUI} \
+      sudo mkdir -p "$(dirname ${HERMES_WEBUI})" \
+      && sudo cp -r "/tmp/${HERMES_WEBUI}" "${HERMES_WEBUI}" \
+      && sudo chown -R "$(id -u)":"$(id -g)" "${HERMES_WEBUI}"
+
+ENV HERMES_HOME=${HERMES_HOME}
+ENV HERMES_WEBUI=${HERMES_WEBUI}
+
+# Copy post_start_command and scripts
 COPY common/post_start_command /opt/devcontainers/post_start_command
 COPY hermes-webui/post_start_command /opt/devcontainers/post_start_commands/hermes-webui
-COPY hermes-webui/scripts /opt/devcontainers/hermes-webui/scripts
+COPY hermes-webui/scripts/finalize_port_public.py /opt/hermes-webui/scripts/finalize_port_public.py

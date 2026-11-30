@@ -6,8 +6,8 @@ variable "devcontainer_layers" {
     "zsh-thefuck-pyenv",
     "zsh",
     "tmux",
-    "hermes-webui",
     "useradd",
+    "hermes-webui",
     "pre-commit-base",
     "pre-commit-tool-image",
     "pre-commit"
