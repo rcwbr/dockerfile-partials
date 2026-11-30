@@ -18,7 +18,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
   fi \
   && if ! dpkg-query --status fzf ; then \
     apt-get install --allow-unauthenticated --no-install-recommends -y \
-      fzf=0.38.0* ; \
+      fzf=0.60.3* ; \
   fi \
   && apt-get clean \
   && apt-get autoclean \

@@ -1,14 +1,15 @@
 variable "HERMES_WEBUI_VERSION" {
-  default = "v0.52.113"
+  default = "v0.52.679"
 }
 
-variable "HERMES_WEBUI_SOURCE" {
-  default = "https://github.com/nesquena/hermes-webui.git#${HERMES_WEBUI_VERSION}"
+variable "HERMES_AGENT_VERSION_TAG" {
+  default = "v0.23.4"
 }
 
 target "hermes-webui" {
   dockerfile = "hermes-webui/Dockerfile"
-  contexts = {
-    hermes_webui = "${HERMES_WEBUI_SOURCE}"
+  args = {
+    HERMES_AGENT_VERSION_TAG = "${HERMES_AGENT_VERSION_TAG}"
+    HERMES_WEBUI_VERSION     = "${HERMES_WEBUI_VERSION}"
   }
 }

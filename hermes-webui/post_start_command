@@ -24,7 +24,7 @@ export HERMES_WEBUI_HOST="${HERMES_WEBUI_HOST:-0.0.0.0}"
 # --- Start Hermes Web UI ---
 echo "[postStart] Starting Hermes Web UI on ${HERMES_WEBUI_HOST}:${HERMES_WEBUI_PORT}..."
 set +e
-/opt/devcontainers/hermes-webui/ctl.sh start
+"${HERMES_WEBUI}/ctl.sh" start
 _ctl_exit=$?
 set -e
 echo "[postStart] ctl.sh start exit code: ${_ctl_exit}"
@@ -48,7 +48,7 @@ if [ -z "${GITHUB_TOKEN:-}" ] && [ -n "${HERMES_GITHUB_TOKEN:-}" ]; then
 fi
 echo "Waiting for WebUI health and making port 8787 public..."
 set +e
-python3 /opt/devcontainers/hermes-webui/scripts/finalize_port_public.py 8787 > /tmp/finalize_port_public.log 2>&1
+python3 /opt/hermes-webui/scripts/finalize_port_public.py 8787 > /tmp/finalize_port_public.log 2>&1
 _finalize_exit=$?
 set -e
 echo "finalize_port_public.py exit code: ${_finalize_exit}"

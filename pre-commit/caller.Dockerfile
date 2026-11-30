@@ -7,7 +7,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
   apt-get update \
   && if ! dpkg-query --status locales ; then \
     apt-get install --allow-unauthenticated --no-install-recommends -y \
-      locales=2.36* ; \
+      locales=2.41* ; \
   fi \
   && echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen \
   && locale-gen \

@@ -17,7 +17,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
   # [Optional] Add sudo support. Omit if you don't need to install software after connecting.
   && apt-get update \
   && apt-get install --allow-unauthenticated --no-install-recommends -y \
-    sudo=1.9.13* \
+    sudo=1.9.16* \
   && apt-get clean \
   && apt-get autoclean \
   && apt-get autoremove \

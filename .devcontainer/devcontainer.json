@@ -1,7 +1,8 @@
 {
   "containerEnv": {
     "CONTAINER_WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
-    "DEVCONTAINER_HOST_WORKSPACE_MOUNT": "/var/lib/docker/codespacemount/workspace/dockerfile-partials",
+    "DEVCONTAINER_HOST_WORKSPACE_MOUNT": "${localEnv:DEVCONTAINER_HOST_WORKSPACE}",
+    "HERMES_HOME_MOUNT": "${localWorkspaceFolder}/.hermes-home",
     "HERMES_WEBUI_ENV_FILE": "${containerWorkspaceFolder}/.hermes-webui.env"
   },
   "customizations": {
@@ -26,6 +27,11 @@
       "source": "/var/run/docker.sock",
       "target": "/var/run/docker.sock",
       "type": "bind"
+    },
+    {
+      "source": "${localWorkspaceFolder}/.home",
+      "target": "/home",
+      "type": "bind"
     }
   ],
   "name": "dockerfile-partials",
@@ -36,5 +42,7 @@
       "description": "GitHub personal access token with `write:packages` scope to pull and push devcontainer image cache",
       "documentationUrl": "https://github.com/rcwbr/devcontainer-cache-build/blob/main/README.md#initialize-script-github-container-registry-setup"
     }
-  }
+  },
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind"
 }
