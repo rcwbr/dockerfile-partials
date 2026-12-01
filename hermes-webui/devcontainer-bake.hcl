@@ -1,9 +1,9 @@
 variable "HERMES_WEBUI_VERSION" {
-  default = "v0.52.679"
+  default = "v0.52.753"
 }
 
 variable "HERMES_AGENT_VERSION_TAG" {
-  default = "v0.23.4"
+  default = "v0.23.5"
 }
 
 target "hermes-webui" {
