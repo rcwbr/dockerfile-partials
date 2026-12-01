@@ -2,6 +2,7 @@ default_install_hook_types:
   - pre-commit
   - commit-msg
 
+exclude: '\.hermes|\.hermes-home|\.home|\.worktrees'
 repos:
 # Using local hook to pin hadolint image version until resolution of https://github.com/hadolint/hadolint/issues/921
 # - repo: https://github.com/hadolint/hadolint
